@@ -1,0 +1,1589 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans JP", sans-serif;
+  background: #f5f7fb;
+  color: #263247;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 230px;
+  padding: 30px 18px;
+  background: #172b4d;
+  color: white;
+}
+
+.logo {
+  font-size: 23px;
+  margin: 0 0 40px 10px;
+  color: #ffffff;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nav-item {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #d6dfed;
+  text-align: left;
+  text-decoration: none;
+  padding: 13px 15px;
+  border-radius: 9px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #29466f;
+  color: #ffffff;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #29466f;
+  color: white;
+}
+
+.main {
+  margin-left: 230px;
+  padding: 38px 45px 60px;
+  max-width: 1500px;
+}
+
+.topbar {
+  margin-bottom: 28px;
+}
+
+.date {
+  color: #718096;
+  font-size: 14px;
+  margin: 0 0 7px;
+}
+
+.topbar h2 {
+  font-size: 28px;
+  margin: 0;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 950px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e5eaf1;
+  border-radius: 13px;
+  padding: 24px 26px;
+  box-shadow: 0 2px 8px rgba(30, 50, 80, 0.03);
+}
+
+.card h3 {
+  margin: 0 0 20px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summary-grid > div {
+  background: #f5f8fc;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.summary-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #234b80;
+  margin: 0;
+}
+
+.summary-label {
+  color: #78869a;
+  font-size: 14px;
+  margin: 0 0 7px;
+}
+
+.summary-value {
+  font-size: 25px;
+  font-weight: 650;
+  color: #234b80;
+  margin: 0;
+}
+
+.empty-message {
+  color: #8994a5;
+  font-size: 14px;
+  margin: 0;
+  padding: 8px 0;
+}
+
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    display: none;
+  }
+
+  .main {
+    margin-left: 0;
+    padding: 25px 16px 100px;
+  }
+
+  .topbar h2 {
+    font-size: 24px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .summary-value {
+    font-size: 21px;
+  }
+
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    justify-content: space-around;
+    background: white;
+    border-top: 1px solid #e5eaf1;
+    padding: 13px 4px;
+    z-index: 10;
+  }
+
+  .mobile-nav a {
+    text-decoration: none;
+    color: #78869a;
+    font-size: 12px;
+  }
+
+  .mobile-nav .mobile-active {
+    color: #2861a6;
+    font-weight: bold;
+  }
+}
+.add-button {
+  position: fixed;
+  right: 35px;
+  bottom: 35px;
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 50%;
+  background: #2861a6;
+  color: white;
+  font-size: 36px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 20;
+}
+
+.add-button:hover {
+  background: #1d477d;
+}
+
+.form-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 30, 50, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+.task-form {
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  width: min(90%, 400px);
+  text-align: center;
+}
+
+.task-form button {
+  background: #2861a6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 25px;
+  cursor: pointer;
+}
+.subtask-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 0;
+}
+
+.subtask-row button {
+  margin-left: 15px;
+  flex-shrink: 0;
+}
+/* 課題登録画面 */
+.task-entry {
+  padding: 40px;
+  max-width: 1200px;
+}
+
+.task-entry h3 {
+  margin: 0 0 35px;
+  font-size: 23px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 30px;
+  margin-bottom: 25px;
+}
+
+.three-columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.two-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+.form-field label {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #263247;
+  font-size: 16px;
+}
+
+.form-field input,
+.form-field select {
+  min-height: 50px;
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: #2861a6;
+  box-shadow: 0 0 0 3px rgba(40, 97, 166, 0.12);
+}
+
+.form-hint {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.task-entry .subtask-input {
+  display: flex;
+  gap: 12px;
+}
+
+.task-entry .subtask-input input {
+  flex: 1;
+}
+
+.task-entry .subtask-input button {
+  padding: 0 22px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f5f7fb;
+  cursor: pointer;
+}
+
+.task-entry .form-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 35px -40px -40px;
+  padding: 25px 40px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.task-entry .form-actions button {
+  min-width: 180px;
+  padding: 14px 25px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.task-entry .secondary-button {
+  border: 1px solid #cbd5e1;
+  background: #f5f7fb;
+  color: #263247;
+}
+
+.task-entry .primary-button {
+  border: none;
+  background: #2861d8;
+  color: white;
+}
+
+.task-entry .primary-button:hover {
+  background: #1d4fb5;
+}
+
+@media (max-width: 800px) {
+  .task-entry {
+    padding: 25px;
+  }
+
+  .three-columns,
+  .two-columns {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .task-entry .form-actions {
+    margin: 25px -25px -25px;
+    padding: 20px 25px;
+  }
+
+  .task-entry .form-actions button {
+    min-width: 0;
+    flex: 1;
+  }
+}
+
+/* 学習記録の期間切り替え */
+.period-tabs,
+.settings-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.period-tabs button,
+.settings-menu button {
+  padding: 10px 22px;
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  background: white;
+  color: #263247;
+  cursor: pointer;
+}
+
+.period-tabs button.active,
+.settings-menu button.active {
+  background: #2861a6;
+  color: white;
+  border-color: #2861a6;
+}
+
+/* スマホのその他メニュー */
+.other-menu {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .other-menu {
+    display: flex;
+    position: fixed;
+    right: 12px;
+    bottom: 75px;
+    z-index: 30;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 150px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  .other-menu button {
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    background: #f5f7fb;
+    color: #263247;
+    text-align: left;
+    cursor: pointer;
+  }
+}
+
+/* 課題詳細画面 */
+.task-detail {
+  max-width: 1200px;
+  padding: 35px 40px;
+}
+
+.detail-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.detail-actions > div {
+  display: flex;
+  gap: 10px;
+}
+
+.detail-actions button {
+  padding: 10px 22px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f5f7fb;
+  color: #263247;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.detail-actions button:hover {
+  background: #e8eef7;
+}
+
+.task-detail > h3 {
+  margin: 0 0 35px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 26px;
+  color: #1a3154;
+}
+
+.detail-section {
+  margin-bottom: 30px;
+  padding: 25px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.detail-section h4 {
+  margin: 0 0 20px;
+  padding-left: 12px;
+  border-left: 4px solid #2861a6;
+  font-size: 18px;
+  color: #1a3154;
+}
+
+.detail-section p {
+  margin: 12px 0;
+  line-height: 1.8;
+  font-size: 16px;
+  color: #334155;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 800px) {
+  .task-detail {
+    padding: 20px;
+  }
+
+  .detail-section {
+    padding: 18px;
+  }
+
+  .detail-actions button {
+    padding: 9px 15px;
+  }
+}
+/* =========================
+   スマホ版デザイン調整
+========================= */
+
+@media (max-width: 700px) {
+  body {
+    font-size: 14px;
+  }
+
+  .main {
+    width: 100%;
+    margin-left: 0;
+    padding: 22px 14px 110px;
+  }
+
+  .topbar {
+    margin-bottom: 22px;
+  }
+
+  .topbar h2 {
+    font-size: 23px;
+  }
+
+  .dashboard {
+    width: 100%;
+    gap: 14px;
+  }
+
+  .card {
+    width: 100%;
+    padding: 18px 16px;
+    border-radius: 12px;
+  }
+
+  .card h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .summary-grid > div {
+    padding: 13px 11px;
+  }
+
+  .summary-value {
+    font-size: 20px;
+  }
+
+  .summary-label {
+    font-size: 12px;
+  }
+
+  /* 課題登録画面 */
+  .task-entry {
+    width: 100%;
+    padding: 20px 15px;
+  }
+
+  .task-entry h3 {
+    font-size: 21px;
+    margin-bottom: 25px;
+  }
+
+  .form-grid {
+    gap: 0;
+  }
+
+  .three-columns,
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .form-field {
+    margin-bottom: 20px;
+    gap: 8px;
+  }
+
+  .form-field label {
+    font-size: 14px;
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    font-size: 16px;
+    padding: 12px;
+  }
+
+  .task-entry .subtask-input {
+    gap: 8px;
+  }
+
+  .task-entry .subtask-input button {
+    padding: 0 14px;
+  }
+
+  .task-entry .form-actions {
+    margin: 25px -15px -20px;
+    padding: 18px 15px;
+    gap: 10px;
+  }
+
+  .task-entry .form-actions button {
+    padding: 13px 8px;
+    font-size: 14px;
+  }
+
+  /* 課題詳細画面 */
+  .task-detail {
+    width: 100%;
+    padding: 18px 14px;
+  }
+
+  .task-detail > h3 {
+    font-size: 21px;
+    margin-bottom: 25px;
+  }
+
+  .detail-actions {
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    gap: 10px;
+  }
+
+  .detail-actions > div {
+    flex-wrap: wrap;
+  }
+
+  .detail-actions button {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .detail-section {
+    padding: 16px 14px;
+    margin-bottom: 16px;
+  }
+
+  .detail-section h4 {
+    font-size: 16px;
+  }
+
+  .detail-section p {
+    font-size: 14px;
+  }
+
+  /* 子タスク */
+  .subtask-row {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* 期間切り替え */
+  .period-tabs,
+  .settings-menu {
+    gap: 7px;
+  }
+
+  .period-tabs button,
+  .settings-menu button {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+
+  /* 下部ナビゲーション */
+  .mobile-nav {
+    min-height: 65px;
+    padding: 10px 3px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    align-items: center;
+  }
+
+  .mobile-nav a {
+    flex: 1;
+    text-align: center;
+    font-size: 11px;
+    padding: 8px 2px;
+  }
+
+  /* 追加ボタン */
+  .add-button {
+    width: 54px;
+    height: 54px;
+    right: 18px;
+    bottom: 82px;
+    font-size: 32px;
+  }
+
+  /* その他メニュー */
+  .other-menu {
+    right: 12px;
+    bottom: 75px;
+    min-width: 160px;
+  }
+
+  /* 登録フォームのポップアップ */
+  .task-form {
+    width: calc(100% - 30px);
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px 18px;
+  }
+}
+/* =========================
+   課題カードのデザイン
+========================= */
+
+.task-card {
+  max-width: 950px;
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.task-card:hover {
+  box-shadow: 0 5px 18px rgba(30, 50, 80, 0.09);
+  transform: translateY(-2px);
+}
+
+.task-card h3 {
+  margin-bottom: 12px;
+  font-size: 20px;
+  color: #1a3154;
+  line-height: 1.5;
+}
+
+.task-card p {
+  margin: 9px 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5eaf1;
+}
+
+.task-actions select {
+  min-width: 130px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #263247;
+  font-size: 14px;
+}
+
+.task-actions button {
+  padding: 10px 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f5f7fb;
+  color: #334155;
+  cursor: pointer;
+}
+
+.task-actions button:hover {
+  background: #e8eef7;
+}
+
+@media (max-width: 700px) {
+  .task-card {
+    padding: 18px 16px;
+    margin-bottom: 13px;
+  }
+
+  .task-card h3 {
+    font-size: 18px;
+  }
+
+  .task-card p {
+    font-size: 13px;
+  }
+
+  .task-actions {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .task-actions select {
+    flex: 1;
+    min-width: 110px;
+  }
+
+  .task-actions button {
+    padding: 10px 13px;
+  }
+}
+/* =========================
+   学習タイマーのデザイン
+========================= */
+
+.timer-section {
+  background: #f8faff;
+  border: 1px solid #dce7f5;
+  padding: 28px;
+}
+
+.timer-section > h4 {
+  margin-bottom: 24px;
+}
+
+.timer-section > p {
+  font-size: 15px;
+}
+
+.timer-section .summary-value {
+  font-size: clamp(36px, 6vw, 54px);
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 3px;
+  color: #234b80;
+  margin: 25px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-section > h3 {
+  text-align: center;
+  font-size: 22px;
+  color: #2861a6;
+  margin: 25px 0 10px;
+}
+
+.timer-section .task-actions {
+  justify-content: center;
+  border-top: none;
+  margin-top: 15px;
+  padding-top: 0;
+}
+
+.timer-section .task-actions button {
+  min-width: 130px;
+  padding: 13px 20px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.timer-section .primary-button {
+  background: #2861a6;
+  color: white;
+  border: none;
+}
+
+.timer-section .primary-button:hover {
+  background: #1d477d;
+}
+
+@media (max-width: 700px) {
+  .timer-section {
+    padding: 20px 15px;
+  }
+
+  .timer-section .summary-value {
+    font-size: 40px;
+  }
+
+  .timer-section .task-actions {
+    flex-direction: column;
+  }
+
+  .timer-section .task-actions button {
+    width: 100%;
+  }
+}
+/* 学習記録画面 */
+.period-tabs {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0 25px;
+}
+
+.period-tabs button {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #d5dfed;
+  border-radius: 10px;
+  background: #f5f7fb;
+  color: #52647d;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.period-tabs button.active {
+  background: #2861a6;
+  color: white;
+  border-color: #2861a6;
+}
+
+.card h4 {
+  margin-top: 28px;
+  margin-bottom: 16px;
+  color: #334b6b;
+}
+
+.card .subtask-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 12px;
+  border-bottom: 1px solid #e8edf4;
+  font-size: 14px;
+}
+
+.card .subtask-row:last-child {
+  border-bottom: none;
+}
+
+.card .subtask-row strong {
+  color: #2861a6;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .period-tabs {
+    gap: 7px;
+  }
+
+  .period-tabs button {
+    padding: 11px 8px;
+  }
+
+  .card .subtask-row {
+    font-size: 13px;
+    padding: 13px 5px;
+  }
+}
+
+/* =================================
+   Study Log 全体デザイン改善
+================================= */
+
+/* 全体 */
+body {
+  background: #f3f6fb;
+  color: #26364d;
+  line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* PCメイン画面 */
+.main {
+  max-width: none;
+  padding: 38px 5%;
+}
+
+.dashboard {
+  max-width: 1100px;
+  gap: 24px;
+}
+
+/* サイドバー */
+.sidebar {
+  box-shadow: 3px 0 15px rgba(15, 30, 50, 0.08);
+  z-index: 15;
+}
+
+.logo {
+  letter-spacing: 0.5px;
+}
+
+/* 上部タイトル */
+.topbar {
+  margin-bottom: 32px;
+}
+
+.topbar h2 {
+  color: #1c3455;
+  letter-spacing: 0.3px;
+}
+
+/* カード共通 */
+.card {
+  border: 1px solid #e4eaf2;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(35, 60, 90, 0.045);
+  transition: box-shadow 0.2s ease;
+}
+
+.card h3 {
+  color: #243d60;
+  letter-spacing: 0.2px;
+}
+
+/* 集計エリア */
+.summary-grid > div {
+  border: 1px solid #e7edf5;
+  border-radius: 12px;
+  background: #f6f9fd;
+}
+
+.summary-value {
+  color: #245b9c;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ボタン共通 */
+button {
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(40, 97, 166, 0.25);
+  outline-offset: 2px;
+}
+
+/* 課題カード */
+.task-card {
+  border-radius: 15px;
+  border: 1px solid #e2e9f2;
+}
+
+.task-card h3 {
+  color: #203b60;
+}
+
+/* 課題詳細 */
+.task-detail {
+  border-radius: 16px;
+}
+
+.detail-section {
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+/* フォーム */
+.form-field input,
+.form-field select,
+.form-field textarea {
+  border-radius: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: #3677bd;
+  box-shadow: 0 0 0 3px rgba(54, 119, 189, 0.12);
+}
+
+/* 学習記録 */
+.period-tabs {
+  padding: 5px;
+  border-radius: 12px;
+  background: #f1f5fa;
+}
+
+.period-tabs button {
+  border-radius: 9px;
+}
+
+.card .subtask-row {
+  border-bottom: 1px solid #edf1f6;
+}
+
+/* 追加ボタン */
+.add-button {
+  box-shadow: 0 5px 16px rgba(40, 97, 166, 0.25);
+}
+
+/* スマホ */
+@media (max-width: 700px) {
+  .main {
+    padding: 22px 14px 115px;
+  }
+
+  .dashboard {
+    gap: 15px;
+  }
+
+  .card {
+    border-radius: 13px;
+  }
+
+  .topbar {
+    margin-bottom: 22px;
+  }
+
+  .task-card:hover {
+    transform: none;
+  }
+
+  .mobile-nav {
+    box-shadow: 0 -3px 15px rgba(30, 50, 80, 0.07);
+  }
+}
+
+/* =================================
+   ホーム画面 デザイン強化
+================================= */
+
+/* ホーム画面のカード */
+.dashboard > .card {
+  position: relative;
+  overflow: hidden;
+  padding: 28px 30px;
+}
+
+/* カード見出し */
+.dashboard > .card > h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  margin-bottom: 22px;
+}
+
+.dashboard > .card > h3::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 20px;
+  border-radius: 5px;
+  background: #3978bd;
+}
+
+/* 今日の勉強・休憩時間 */
+.dashboard > .card .summary-grid > div {
+  padding: 22px;
+  background: linear-gradient(145deg, #f5f9ff, #edf4fc);
+  border: 1px solid #e0eaf7;
+}
+
+.dashboard > .card .summary-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard > .card .summary-value {
+  font-size: clamp(23px, 3vw, 30px);
+  margin-top: 5px;
+}
+
+/* 期限別・優先度別の課題 */
+.dashboard > .card .detail-section {
+  padding: 18px 20px;
+  margin: 15px 0;
+  border-radius: 11px;
+  background: #f8fafd;
+  border: 1px solid #e8edf4;
+}
+
+.dashboard > .card .detail-section h4 {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.dashboard > .card .detail-section p {
+  padding: 9px 5px;
+  margin: 0;
+  border-bottom: 1px solid #e9eef5;
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 0.2s, padding 0.2s;
+}
+
+.dashboard > .card .detail-section p:last-child {
+  border-bottom: none;
+}
+
+.dashboard > .card .detail-section p:hover {
+  color: #2861a6;
+  padding-left: 10px;
+}
+
+/* 最近完了した課題 */
+.dashboard > .card > p {
+  padding: 10px 5px;
+  border-bottom: 1px solid #edf1f6;
+  font-size: 14px;
+}
+
+.dashboard > .card > p:last-child {
+  border-bottom: none;
+}
+
+/* 空の状態 */
+.dashboard .empty-message {
+  padding: 12px 0;
+  color: #94a1b2;
+}
+
+/* スマホ */
+@media (max-width: 700px) {
+  .dashboard > .card {
+    padding: 20px 16px;
+  }
+
+  .dashboard > .card > h3 {
+    font-size: 16px;
+    margin-bottom: 17px;
+  }
+
+  .dashboard > .card .summary-grid > div {
+    padding: 15px 11px;
+  }
+
+  .dashboard > .card .summary-value {
+    font-size: 20px;
+  }
+
+  .dashboard > .card .detail-section {
+    padding: 14px 12px;
+    margin: 12px 0;
+  }
+
+  .dashboard > .card .detail-section p {
+    font-size: 13px;
+  }
+}
+
+/* =================================
+   科目管理・ゴミ箱・設定画面
+================================= */
+
+/* 共通カード */
+.main > .card,
+.main .task-list > .card {
+  border-radius: 15px;
+}
+
+/* 科目管理 */
+.subtask-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+
+.subtask-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid #d3deeb;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.subtask-input input:focus {
+  outline: none;
+  border-color: #3978bd;
+  box-shadow: 0 0 0 3px rgba(57, 120, 189, 0.12);
+}
+
+.subtask-input button {
+  padding: 13px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #2861a6;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subtask-input button:hover {
+  background: #1d477d;
+}
+
+/* 科目一覧 */
+.main .subtask-row {
+  padding: 15px 12px;
+  border-bottom: 1px solid #e9eef5;
+}
+
+.main .subtask-row span {
+  color: #334b6b;
+  font-size: 15px;
+}
+
+.main .subtask-row button {
+  padding: 8px 15px;
+  border: 1px solid #e2caca;
+  border-radius: 8px;
+  background: #fff8f8;
+  color: #a34b4b;
+  cursor: pointer;
+}
+
+.main .subtask-row button:hover {
+  background: #fceaea;
+}
+
+/* ゴミ箱・課題一覧 */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1100px;
+}
+
+.task-list .task-card {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.task-list .empty-message {
+  padding: 25px 10px;
+  text-align: center;
+}
+
+/* 設定メニュー */
+.settings-menu {
+  padding: 5px;
+  border-radius: 12px;
+  background: #f1f5fa;
+}
+
+.settings-menu button {
+  min-width: 110px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.settings-menu button:hover {
+  background: #e5edf7;
+}
+
+.settings-menu button.active {
+  background: #2861a6;
+  color: white;
+}
+
+/* 設定画面のフォーム */
+.main .card input,
+.main .card select,
+.main .card textarea {
+  max-width: 100%;
+  border-radius: 9px;
+}
+
+.main .card input:focus,
+.main .card select:focus,
+.main .card textarea:focus {
+  outline: none;
+  border-color: #3978bd;
+  box-shadow: 0 0 0 3px rgba(57, 120, 189, 0.12);
+}
+
+/* スマホ調整 */
+@media (max-width: 700px) {
+  .subtask-input {
+    gap: 8px;
+  }
+
+  .subtask-input input {
+    padding: 12px 10px;
+    font-size: 14px;
+  }
+
+  .subtask-input button {
+    padding: 12px 15px;
+    white-space: nowrap;
+  }
+
+  .main .subtask-row {
+    gap: 8px;
+    padding: 13px 5px;
+  }
+
+  .main .subtask-row span {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .main .subtask-row button {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .task-list {
+    gap: 12px;
+  }
+
+  .settings-menu {
+    gap: 7px;
+  }
+
+  .settings-menu button {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+}
+/* =================================
+   課題の種類選択ボトムシート
+================================= */
+
+.type-select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #263247;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.type-select-button:hover {
+  border-color: #3978bd;
+  background: #f8faff;
+}
+
+.type-select-button span {
+  color: #718096;
+  font-size: 13px;
+}
+
+.type-bottom-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 30, 50, 0.45);
+}
+
+.type-bottom-sheet {
+  width: 100%;
+  max-width: 520px;
+  padding: 12px 24px 30px;
+  border-radius: 20px 20px 0 0;
+  background: #ffffff;
+  box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.12);
+  animation: typeSheetUp 0.25s ease-out;
+}
+
+.type-bottom-sheet-handle {
+  width: 42px;
+  height: 5px;
+  margin: 0 auto 22px;
+  border-radius: 10px;
+  background: #cbd5e1;
+}
+
+.type-bottom-sheet h3 {
+  margin: 0 0 18px;
+  color: #243d60;
+  font-size: 18px;
+  text-align: center;
+}
+
+.type-bottom-sheet > button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-bottom: 1px solid #edf1f6;
+  background: #ffffff;
+  color: #263247;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.type-bottom-sheet > button:hover {
+  background: #f5f8fc;
+}
+
+.type-bottom-sheet > button.selected {
+  color: #2861a6;
+  font-weight: 700;
+  background: #f1f6fc;
+}
+
+.type-bottom-sheet > .type-bottom-sheet-cancel {
+  margin-top: 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  background: #f5f7fb;
+  text-align: center;
+  font-weight: 600;
+}
+
+@keyframes typeSheetUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* =================================
+   スマホ下部ナビゲーション
+================================= */
+
+.mobile-nav button {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 2px;
+  border: none;
+  background: transparent;
+  color: #78869a;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mobile-nav button.active {
+  color: #2861a6;
+  font-weight: 700;
+}
+
+.mobile-nav button:hover {
+  background: #f5f8fc;
+}
+
+@media (max-width: 700px) {
+  .mobile-nav button {
+    font-size: 11px;
+  }
+
+  .type-bottom-sheet {
+    padding-bottom: max(25px, env(safe-area-inset-bottom));
+  }
+}
+
