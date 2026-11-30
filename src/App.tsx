@@ -238,12 +238,42 @@ function getSavedTimer(): SavedTimer {
 const initialSavedTimer = getSavedTimer()
 
 function App() {
+  const STUDY_API_URL = 'https://mdw.istlab.info/26/a__a/study_api.php'
+
+   const [hasLocalData] = useState(() =>
+    loadTasks('study-log-tasks').length > 0 ||
+    loadTasks('study-log-trash').length > 0 ||
+    loadSubjects().length > 0 ||
+    (
+      initialSavedTimer.timerTaskId !== null &&
+      initialSavedTimer.timerMode !== null &&
+      initialSavedTimer.timerStartedAt !== null
+    )
+  )
+
+  const [cloudReady, setCloudReady] = useState(false)
+
+  async function saveRemoteData(key: string, value: unknown) {
+    const response = await fetch(STUDY_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ key, value }),
+    })
+
+    const result = await response.json()
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'サーバーへの保存に失敗しました。')
+    }
+  }
+
   const [page, setPage] = useState('ホーム')
-const [tasks, setTasks] = useState<Task[]>(() => loadTasks('study-log-tasks'))
+  const [tasks, setTasks] = useState<Task[]>(() => loadTasks('study-log-tasks'))
+  const [trash, setTrash] = useState<Task[]>(() => loadTasks('study-log-trash'))
+  const [subjects, setSubjects] = useState<string[]>(() => loadSubjects())
 
-const [trash, setTrash] = useState<Task[]>(() => loadTasks('study-log-trash'))
-
-const [subjects, setSubjects] = useState<string[]>(() => loadSubjects())
   const [subjectInput, setSubjectInput] = useState('')
   const [isAdding, setIsAdding] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
@@ -253,7 +283,8 @@ const [subjects, setSubjects] = useState<string[]>(() => loadSubjects())
   const [recordPeriod, setRecordPeriod] = useState('日')
   const [sortOrder, setSortOrder] = useState('期限')
   const [settingPage, setSettingPage] = useState('一般')
-    const [timerTaskId, setTimerTaskId] = useState<number | null>(
+
+  const [timerTaskId, setTimerTaskId] = useState<number | null>(
     () => initialSavedTimer.timerTaskId
   )
 
@@ -279,8 +310,190 @@ const [subjects, setSubjects] = useState<string[]>(() => loadSubjects())
       Math.floor((Date.now() - initialSavedTimer.timerStartedAt) / 1000)
     )
   })
-    useEffect(() => {
-      
+
+  // 最初にサーバーのデータを読み込む
+ 
+  useEffect(() => {
+    async function syncInitialData() {
+      try {
+        const response = await fetch(STUDY_API_URL)
+        const result = await response.json()
+
+        if (!response.ok || !result.success || !result.data) {
+          throw new Error('サーバーからデータを読み込めませんでした。')
+        }
+
+        const remote = result.data as Record<string, unknown>
+
+        const remoteTasks = remote['study-log-tasks']
+
+        const isTestData =
+          Array.isArray(remoteTasks) &&
+          remoteTasks.length === 1 &&
+          remoteTasks[0]?.id === 999999 &&
+          remoteTasks[0]?.name === 'APIテスト'
+
+        const remoteTimer =
+          remote['study-log-timer'] as Partial<SavedTimer> | null
+
+        const remoteTaskList =
+          Array.isArray(remoteTasks) && !isTestData
+            ? remoteTasks as Task[]
+            : []
+
+        const remoteTrashList =
+          Array.isArray(remote['study-log-trash'])
+            ? remote['study-log-trash'] as Task[]
+            : []
+
+        const remoteSubjectList =
+          Array.isArray(remote['study-log-subjects']) &&
+          remote['study-log-subjects'].every(
+            (item) => typeof item === 'string'
+          )
+            ? remote['study-log-subjects'] as string[]
+            : []
+
+        const remoteTimerIsActive =
+          remoteTimer !== null &&
+          remoteTimer !== undefined &&
+          remoteTimer.timerTaskId !== null &&
+          remoteTimer.timerTaskId !== undefined &&
+          remoteTimer.timerMode !== null &&
+          remoteTimer.timerMode !== undefined &&
+          typeof remoteTimer.timerStartedAt === 'number'
+
+        const hasRealRemoteData =
+          remoteTaskList.length > 0 ||
+          remoteTrashList.length > 0 ||
+          remoteSubjectList.length > 0 ||
+          remoteTimerIsActive
+
+        const localTimer: SavedTimer = {
+          timerTaskId,
+          timerMode,
+          timerStartedAt,
+        }
+
+        const localTimerIsActive =
+          timerTaskId !== null &&
+          timerMode !== null &&
+          timerStartedAt !== null
+
+        if (hasRealRemoteData) {
+          // 同じIDの課題はサーバー側を優先して統合する
+          function mergeTasks(
+            remoteItems: Task[],
+            localItems: Task[]
+          ): Task[] {
+            const merged = new Map<number, Task>()
+
+            remoteItems.forEach((task) => {
+              merged.set(task.id, task)
+            })
+
+            localItems.forEach((task) => {
+              if (!merged.has(task.id)) {
+                merged.set(task.id, task)
+              }
+            })
+
+            return Array.from(merged.values())
+          }
+
+          const mergedTasks = mergeTasks(remoteTaskList, tasks)
+          const mergedTrash = mergeTasks(remoteTrashList, trash)
+          const mergedSubjects = Array.from(
+            new Set([...remoteSubjectList, ...subjects])
+          )
+
+          const mergedTimer: SavedTimer =
+            remoteTimerIsActive
+              ? {
+                  timerTaskId: remoteTimer!.timerTaskId!,
+                  timerMode: remoteTimer!.timerMode!,
+                  timerStartedAt: remoteTimer!.timerStartedAt!,
+                }
+              : localTimerIsActive
+                ? localTimer
+                : {
+                    timerTaskId: null,
+                    timerMode: null,
+                    timerStartedAt: null,
+                  }
+
+          // 統合したデータを端末にも保存
+          localStorage.setItem(
+            'study-log-tasks',
+            JSON.stringify(mergedTasks)
+          )
+          localStorage.setItem(
+            'study-log-trash',
+            JSON.stringify(mergedTrash)
+          )
+          localStorage.setItem(
+            'study-log-subjects',
+            JSON.stringify(mergedSubjects)
+          )
+          localStorage.setItem(
+            'study-log-timer',
+            JSON.stringify(mergedTimer)
+          )
+
+          setTasks(mergedTasks)
+          setTrash(mergedTrash)
+          setSubjects(mergedSubjects)
+
+          setTimerTaskId(mergedTimer.timerTaskId)
+          setTimerMode(mergedTimer.timerMode)
+          setTimerStartedAt(mergedTimer.timerStartedAt)
+
+          if (
+            mergedTimer.timerTaskId !== null &&
+            mergedTimer.timerStartedAt !== null
+          ) {
+            setTimerSeconds(
+              Math.max(
+                0,
+                Math.floor(
+                  (Date.now() - mergedTimer.timerStartedAt) / 1000
+                )
+              )
+            )
+          } else {
+            setTimerSeconds(0)
+          }
+
+          // 統合したデータをサーバーにも保存
+          await Promise.all([
+            saveRemoteData('study-log-tasks', mergedTasks),
+            saveRemoteData('study-log-trash', mergedTrash),
+            saveRemoteData('study-log-subjects', mergedSubjects),
+            saveRemoteData('study-log-timer', mergedTimer),
+          ])
+        } else if (hasLocalData) {
+          // サーバーにデータがなければ端末のデータを送る
+          await Promise.all([
+            saveRemoteData('study-log-tasks', tasks),
+            saveRemoteData('study-log-trash', trash),
+            saveRemoteData('study-log-subjects', subjects),
+            saveRemoteData('study-log-timer', localTimer),
+          ])
+        }
+
+        // 初回同期が正常に完了した場合だけ保存を許可
+        setCloudReady(true)
+      } catch (error) {
+        console.error('初回同期に失敗しました。', error)
+      }
+    }
+
+    syncInitialData()
+  }, [])
+
+
+  // タイマーのカウント
+  useEffect(() => {
     if (timerMode === null || timerTaskId === null) return
 
     const interval = setInterval(() => {
@@ -290,56 +503,82 @@ const [subjects, setSubjects] = useState<string[]>(() => loadSubjects())
     return () => clearInterval(interval)
   }, [timerMode, timerTaskId])
 
-// タイマーの状態を保存
-useEffect(() => {
-  try {
-    if (
-      timerTaskId === null ||
-      timerMode === null ||
-      timerStartedAt === null
-    ) {
-      localStorage.removeItem('study-log-timer')
-      return
+  // タイマーを保存
+  useEffect(() => {
+    if (!cloudReady) return
+
+    const timerData = {
+      timerTaskId,
+      timerMode,
+      timerStartedAt,
     }
 
-    localStorage.setItem(
-      'study-log-timer',
-      JSON.stringify({
-        timerTaskId,
-        timerMode,
-        timerStartedAt,
-      })
-    )
-  } catch (error) {
-    console.error('タイマーの保存に失敗しました。', error)
-  }
-}, [timerTaskId, timerMode, timerStartedAt])
-    // 課題を保存
-useEffect(() => {
-  try {
-    localStorage.setItem('study-log-tasks', JSON.stringify(tasks))
-  } catch (error) {
-    console.error('課題データの保存に失敗しました。', error)
-  }
-}, [tasks])
+    try {
+      if (
+        timerTaskId === null ||
+        timerMode === null ||
+        timerStartedAt === null
+      ) {
+        localStorage.removeItem('study-log-timer')
+      } else {
+        localStorage.setItem(
+          'study-log-timer',
+          JSON.stringify(timerData)
+        )
+      }
+    } catch (error) {
+      console.error('タイマーの保存に失敗しました。', error)
+    }
 
- // ゴミ箱を保存
-useEffect(() => {
-  try {
-    localStorage.setItem('study-log-trash', JSON.stringify(trash))
-  } catch (error) {
-    console.error('ゴミ箱データの保存に失敗しました。', error)
-  }
-}, [trash])
+    saveRemoteData('study-log-timer', timerData).catch((error) => {
+      console.error('タイマーのサーバー保存に失敗しました。', error)
+    })
+  }, [timerTaskId, timerMode, timerStartedAt, cloudReady])
 
- // 科目を保存
-useEffect(() => {
-  try {
-    localStorage.setItem('study-log-subjects', JSON.stringify(subjects))
-  } catch (error) {
-    console.error('科目データの保存に失敗しました。', error)
-  }
-}, [subjects])
+  // 課題を保存
+  useEffect(() => {
+    if (!cloudReady) return
+
+    try {
+      localStorage.setItem('study-log-tasks', JSON.stringify(tasks))
+    } catch (error) {
+      console.error('課題データの保存に失敗しました。', error)
+    }
+
+    saveRemoteData('study-log-tasks', tasks).catch((error) => {
+      console.error('課題のサーバー保存に失敗しました。', error)
+    })
+  }, [tasks, cloudReady])
+
+  // ゴミ箱を保存
+  useEffect(() => {
+    if (!cloudReady) return
+
+    try {
+      localStorage.setItem('study-log-trash', JSON.stringify(trash))
+    } catch (error) {
+      console.error('ゴミ箱データの保存に失敗しました。', error)
+    }
+
+    saveRemoteData('study-log-trash', trash).catch((error) => {
+      console.error('ゴミ箱のサーバー保存に失敗しました。', error)
+    })
+  }, [trash, cloudReady])
+
+  // 科目を保存
+  useEffect(() => {
+    if (!cloudReady) return
+
+    try {
+      localStorage.setItem('study-log-subjects', JSON.stringify(subjects))
+    } catch (error) {
+      console.error('科目データの保存に失敗しました。', error)
+    }
+
+    saveRemoteData('study-log-subjects', subjects).catch((error) => {
+      console.error('科目のサーバー保存に失敗しました。', error)
+    })
+  }, [subjects, cloudReady])
 
   const [name, setName] = useState('')
   const [subject, setSubject] = useState('')
