@@ -237,13 +237,43 @@ function getSavedTimer(): SavedTimer {
 }
 const initialSavedTimer = getSavedTimer()
 
+// 完全削除済み課題のIDを端末に保存する
+function loadDeletedTaskIds(): number[] {
+  try {
+    const saved = localStorage.getItem('study-log-deleted-ids')
+    if (!saved) return []
+
+    const parsed: unknown = JSON.parse(saved)
+    if (
+      !Array.isArray(parsed) ||
+      !parsed.every((id) => typeof id === 'number' && Number.isFinite(id))
+    ) {
+      backupInvalidData('study-log-deleted-ids', saved)
+      return []
+    }
+
+    return parsed
+  } catch (error) {
+    console.error('削除済み課題の読み込みに失敗しました。', error)
+    return []
+  }
+}
+
 function App() {
   const STUDY_API_URL = 'https://mdw.istlab.info/26/a__a/study_api.php'
+
+  // 今回すでに完全削除された「ｗ」を移行時に復活させない
+  const migrationDeletedTaskIds = [1796011416039]
+  const [deletedTaskIds, setDeletedTaskIds] = useState<number[]>(() =>
+    Array.from(new Set([...loadDeletedTaskIds(), ...migrationDeletedTaskIds]))
+  )
 
    const [hasLocalData] = useState(() =>
     loadTasks('study-log-tasks').length > 0 ||
     loadTasks('study-log-trash').length > 0 ||
     loadSubjects().length > 0 ||
+    loadDeletedTaskIds().length > 0 ||
+    migrationDeletedTaskIds.length > 0 ||
     (
       initialSavedTimer.timerTaskId !== null &&
       initialSavedTimer.timerMode !== null &&
@@ -354,6 +384,14 @@ function App() {
             ? remote['study-log-subjects'] as string[]
             : []
 
+        const remoteDeletedTaskIds =
+          Array.isArray(remote['study-log-deleted-ids']) &&
+          remote['study-log-deleted-ids'].every(
+            (id) => typeof id === 'number' && Number.isFinite(id)
+          )
+            ? remote['study-log-deleted-ids'] as number[]
+            : []
+
         const remoteTimerIsActive =
           remoteTimer !== null &&
           remoteTimer !== undefined &&
@@ -367,6 +405,7 @@ function App() {
           remoteTaskList.length > 0 ||
           remoteTrashList.length > 0 ||
           remoteSubjectList.length > 0 ||
+          remoteDeletedTaskIds.length > 0 ||
           remoteTimerIsActive
 
         const localTimer: SavedTimer = {
@@ -381,6 +420,11 @@ function App() {
           timerStartedAt !== null
 
         if (hasRealRemoteData) {
+          const mergedDeletedTaskIds = Array.from(
+            new Set([...remoteDeletedTaskIds, ...deletedTaskIds])
+          )
+          const deletedIdSet = new Set(mergedDeletedTaskIds)
+
           // 同じIDの課題はサーバー側を優先して統合する
           function mergeTasks(
             remoteItems: Task[],
@@ -401,8 +445,13 @@ function App() {
             return Array.from(merged.values())
           }
 
-          const mergedTasks = mergeTasks(remoteTaskList, tasks)
           const mergedTrash = mergeTasks(remoteTrashList, trash)
+            .filter((task) => !deletedIdSet.has(task.id))
+          const trashIdSet = new Set(mergedTrash.map((task) => task.id))
+          const mergedTasks = mergeTasks(remoteTaskList, tasks)
+            .filter((task) =>
+              !deletedIdSet.has(task.id) && !trashIdSet.has(task.id)
+            )
           const mergedSubjects = Array.from(
             new Set([...remoteSubjectList, ...subjects])
           )
@@ -439,10 +488,15 @@ function App() {
             'study-log-timer',
             JSON.stringify(mergedTimer)
           )
+          localStorage.setItem(
+            'study-log-deleted-ids',
+            JSON.stringify(mergedDeletedTaskIds)
+          )
 
           setTasks(mergedTasks)
           setTrash(mergedTrash)
           setSubjects(mergedSubjects)
+          setDeletedTaskIds(mergedDeletedTaskIds)
 
           setTimerTaskId(mergedTimer.timerTaskId)
           setTimerMode(mergedTimer.timerMode)
@@ -470,6 +524,7 @@ function App() {
             saveRemoteData('study-log-trash', mergedTrash),
             saveRemoteData('study-log-subjects', mergedSubjects),
             saveRemoteData('study-log-timer', mergedTimer),
+            saveRemoteData('study-log-deleted-ids', mergedDeletedTaskIds),
           ])
         } else if (hasLocalData) {
           // サーバーにデータがなければ端末のデータを送る
@@ -478,6 +533,7 @@ function App() {
             saveRemoteData('study-log-trash', trash),
             saveRemoteData('study-log-subjects', subjects),
             saveRemoteData('study-log-timer', localTimer),
+            saveRemoteData('study-log-deleted-ids', deletedTaskIds),
           ])
         }
 
@@ -579,6 +635,24 @@ function App() {
       console.error('科目のサーバー保存に失敗しました。', error)
     })
   }, [subjects, cloudReady])
+
+  // 削除記録を端末とサーバーに保存
+  useEffect(() => {
+    if (!cloudReady) return
+
+    try {
+      localStorage.setItem(
+        'study-log-deleted-ids',
+        JSON.stringify(deletedTaskIds)
+      )
+    } catch (error) {
+      console.error('削除済み課題の保存に失敗しました。', error)
+    }
+
+    saveRemoteData('study-log-deleted-ids', deletedTaskIds).catch((error) => {
+      console.error('削除記録のサーバー保存に失敗しました。', error)
+    })
+  }, [deletedTaskIds, cloudReady])
 
   const [name, setName] = useState('')
   const [subject, setSubject] = useState('')
@@ -776,11 +850,13 @@ function App() {
 
     setTasks([...tasks, target])
     setTrash(trash.filter((task) => task.id !== id))
+    setDeletedTaskIds(deletedTaskIds.filter((deletedId) => deletedId !== id))
   }
 
   function permanentlyDeleteTask(id: number) {
     if (!window.confirm('この課題を完全に削除しますか？')) return
     setTrash(trash.filter((task) => task.id !== id))
+    setDeletedTaskIds(Array.from(new Set([...deletedTaskIds, id])))
   }
 
   function changeStatus(id: number, newStatus: string) {
